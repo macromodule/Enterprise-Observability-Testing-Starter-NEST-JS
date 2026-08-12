@@ -1,0 +1,61 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+    timeout: 5s
+    send_batch_size: 512
+
+  # Add resource attributes to all spans
+  resource:
+    attributes:
+      - action: upsert
+        key: collector.version
+        value: "0.107.0"
+
+exporters:
+  # ── Local Jaeger (default, always active) ──────────────────────────────────
+  otlp/jaeger:
+    endpoint: jaeger:14250
+    tls:
+      insecure: true
+
+  # ── Datadog (cloud) ────────────────────────────────────────────────────────
+  # Uncomment and set DD_API_KEY in your .env to export to Datadog.
+  # datadog:
+  #   api:
+  #     key: ${DD_API_KEY}
+  #     site: datadoghq.com   # change to datadoghq.eu for EU region
+
+  # ── New Relic (cloud) ──────────────────────────────────────────────────────
+  # Uncomment and set NEW_RELIC_LICENSE_KEY in your .env to export to New Relic.
+  # otlp/newrelic:
+  #   endpoint: otlp.nr-data.net:4317
+  #   headers:
+  #     api-key: ${NEW_RELIC_LICENSE_KEY}
+
+  # ── Honeycomb (cloud) ──────────────────────────────────────────────────────
+  # otlp/honeycomb:
+  #   endpoint: api.honeycomb.io:443
+  #   headers:
+  #     x-honeycomb-team: ${HONEYCOMB_API_KEY}
+
+  # ── Debug logging (local dev only) ────────────────────────────────────────
+  logging:
+    verbosity: basic
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [resource, batch]
+      exporters: [otlp/jaeger, logging]
+    metrics:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [logging]

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.git/
+.github/
+.devcontainer/
+*.log
+.env
+.env.*
+!.env.example
+README.md
+CHANGELOG.md
+CONTRIBUTING.md
+LICENSE

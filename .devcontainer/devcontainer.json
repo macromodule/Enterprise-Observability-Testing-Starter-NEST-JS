@@ -1,0 +1,33 @@
+{
+  "name": "Enterprise Observability & Testing",
+  "dockerComposeFile": "docker-compose.devcontainer.yml",
+  "service": "app",
+  "workspaceFolder": "/workspace",
+  "forwardPorts": [3000, 3001, 4317, 5432, 9090, 16686],
+  "portsAttributes": {
+    "3000": { "label": "NestJS API & Swagger", "onAutoForward": "notify" },
+    "3001": { "label": "Grafana Dashboards", "onAutoForward": "openBrowser" },
+    "5432": { "label": "PostgreSQL 16", "onAutoForward": "silent" },
+    "9090": { "label": "Prometheus UI", "onAutoForward": "silent" },
+    "16686": { "label": "Jaeger Trace UI", "onAutoForward": "openBrowser" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "firsttris.vscode-jest-runner",
+        "ms-azuretools.vscode-docker",
+        "tamasfe.even-better-toml"
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.codeActionsOnSave": {
+          "source.fixAll.eslint": "explicit"
+        }
+      }
+    }
+  },
+  "postCreateCommand": "npm install && npm run db:generate && npm run db:migrate && npm run db:seed"
+}

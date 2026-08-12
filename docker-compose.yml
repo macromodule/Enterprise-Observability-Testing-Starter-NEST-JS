@@ -1,0 +1,92 @@
+version: '3.8'
+
+services:
+  # ── Primary Database ────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: observability-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DATABASE_USER:-postgres}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-postgres}
+      POSTGRES_DB: ${DATABASE_NAME:-observability_db}
+    ports:
+      - "${DATABASE_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER:-postgres} -d ${DATABASE_NAME:-observability_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ── OpenTelemetry Collector ──────────────────────────────────────────────────
+  # Vendor-neutral trace aggregator. Receives OTLP from the NestJS app
+  # and fans out to Jaeger (local) and optionally Datadog / New Relic (cloud).
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.107.0
+    container_name: observability-otel-collector
+    restart: unless-stopped
+    command: ["--config=/etc/otel/config.yml"]
+    volumes:
+      - ./otel-collector-config.yml:/etc/otel/config.yml
+    ports:
+      - "4317:4317"   # OTLP gRPC receiver (used by the NestJS app)
+      - "4318:4318"   # OTLP HTTP receiver
+      - "8888:8888"   # Collector self-metrics (scraped by Prometheus)
+    depends_on:
+      - jaeger
+
+  # ── Jaeger Distributed Tracing UI ────────────────────────────────────────────
+  jaeger:
+    image: jaegertracing/all-in-one:1.60
+    container_name: observability-jaeger
+    restart: unless-stopped
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686"   # Jaeger Web UI → http://localhost:16686
+      - "14250:14250"   # gRPC trace receiver (from OTel Collector)
+      - "4319:4317"     # OTLP gRPC (Jaeger native, mapped to avoid conflict)
+
+  # ── Prometheus Metrics Scraper ────────────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: observability-prometheus
+    restart: unless-stopped
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheusdata:/prometheus
+    ports:
+      - "9090:9090"   # Prometheus UI → http://localhost:9090
+
+  # ── Grafana Dashboards ────────────────────────────────────────────────────────
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: observability-grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_FEATURE_TOGGLES_ENABLE: "traceqlEditor"
+    volumes:
+      - grafanadata:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    ports:
+      - "3001:3000"   # Grafana UI → http://localhost:3001 (3000 is NestJS)
+    depends_on:
+      - prometheus
+
+volumes:
+  pgdata:
+    driver: local
+  prometheusdata:
+    driver: local
+  grafanadata:
+    driver: local
