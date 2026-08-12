@@ -21,6 +21,10 @@
   A battle-tested, developer-first NestJS boilerplate designed around the philosophy that <b>observability is core infrastructure, not an afterthought</b>. Featuring vendor-neutral <b>OpenTelemetry</b> distributed tracing, automated <b>Prometheus</b> metrics, pre-provisioned <b>Grafana</b> dashboards, high-throughput <b>Pino</b> logging with trace correlation, and isolated <b>Testcontainers</b> E2E testing.
 </p>
 
+<p align="center">
+  <b>Maintained with ❤️ by <a href="https://macromodule.com">Macromodule</a></b>
+</p>
+
 [Quickstart](#-30-second-quickstart) • [Architecture](#-observability-stack--architecture) • [Directory Hierarchy](#-directory-hierarchy) • [OpenTelemetry Guide](#-opentelemetry-distributed-tracing) • [Metrics & Grafana](#-prometheus-metrics--grafana-dashboards) • [Testcontainers E2E](#-testcontainers-e2e-testing) • [Add a Module Guide](#-step-by-step-how-to-add-a-new-domain-module)
 
 ---
@@ -949,3 +953,10 @@ Runs automatically on every Pull Request or Push to `main`:
 Contributions are always welcome! Check out our [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
 
 This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
+
+---
+
+<p align="center">
+  Built with ❤️ by the team at <a href="https://macromodule.com"><b>Macromodule</b></a>.<br>
+  <i>Empowering modern engineering teams with scalable, production-grade backend architecture.</i>
+</p>
